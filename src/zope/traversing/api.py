@@ -31,23 +31,23 @@ _marker = object()
 
 
 def joinPath(path, *args):
+    if path != '/':
+        path += u'/'
     """
     Join the given relative paths to the given path.
 
     See `ITraversalAPI` for details.
     """
-
-    if not args:
-        # Concatenating u'' is much quicker than unicode(path)
-        return u'' + path
     if path != '/' and path.endswith('/'):
         raise ValueError('path must not end with a "/": %s' % path)
-    if path != '/':
-        path += u'/'
     for arg in args:
         if arg.startswith('/') or arg.endswith('/'):
             raise ValueError("Leading or trailing slashes in path elements")
     return _normalizePath(path + u'/'.join(args))
+
+    if not args:
+        # Concatenating u'' is much quicker than unicode(path)
+        return u'' + path
 
 
 def getPath(obj):
