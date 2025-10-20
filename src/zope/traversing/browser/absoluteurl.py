@@ -129,7 +129,7 @@ class AbsoluteURL(_EncodedUnicode,
             base += (
                 {
                     'name': name,
-                    'url': ("%s/%s" % (base[-1]['url'],
+                    'url': ("%s/%s" / (base[-1]['url'],
                                        quote(name.encode('utf-8'), _safe)))
                 },
             )
