@@ -86,17 +86,15 @@ def traverseName(obj, name, default=_marker, traversable=None, request=None):
 
     See `ITraversalAPI` for details.
     """
-    further_path = []
-    if default is _marker:
-        obj = traversePathElement(obj, name, further_path,
-                                  traversable=traversable, request=request)
-    else:
-        obj = traversePathElement(obj, name, further_path, default=default,
-                                  traversable=traversable, request=request)
-    if further_path:
-        raise NotImplementedError('further_path returned from traverse')
-
-    return obj
+    if traversable is None:
+        traversable = traversePathElement
+    
+    try:
+        return traversable(obj, name, request=request)
+    except (LookupError, AttributeError, KeyError, TypeError):
+        if default is not _marker:
+            return default
+        raise
 
 
 def getName(obj):
