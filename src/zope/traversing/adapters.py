@@ -74,37 +74,6 @@ class Traverser(object):
     def __init__(self, wrapper):
         self.context = wrapper
 
-    def traverse(self, path, default=_marker, request=None):
-        if not path:
-            return self.context
-
-        if isinstance(path, six.string_types):
-            path = path.split('/')
-            if len(path) > 1 and not path[-1]:
-                # Remove trailing slash
-                path.pop()
-        else:
-            path = list(path)
-
-        path.reverse()
-        pop = path.pop
-
-        curr = self.context
-        if not path[-1]:
-            # Start at the root
-            pop()
-            curr = ILocationInfo(self.context).getRoot()
-        try:
-            while path:
-                name = pop()
-                curr = traversePathElement(curr, name, path, request=request)
-
-            return curr
-        except LocationError:
-            if default == _marker:
-                raise
-            return default
-
 
 def traversePathElement(obj, name, further_path, default=_marker,
                         traversable=None, request=None):
