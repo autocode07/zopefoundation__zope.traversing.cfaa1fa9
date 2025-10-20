@@ -164,22 +164,15 @@ class SiteAbsoluteURL(_EncodedUnicode,
         return self.__str__()
 
     def breadcrumbs(self):
+        """TODO: Implement this function"""
         context = self.context
         request = self.request
-
+    
         if sameProxiedObjects(context, request.getVirtualHostRoot()):
-            return ({'name': '', 'url': self.request.getApplicationURL()}, )
-
-        base = ({'name': '', 'url': self.request.getApplicationURL()}, )
-
+            return ({'name': '', 'url': request.getApplicationURL()}, )
+    
         name = getattr(context, '__name__', None)
-        if name:
-            base += (
-                {
-                    'name': name,
-                    'url': ("%s/%s" % (base[-1]['url'],
-                                       quote(name.encode('utf-8'), _safe)))
-                },
-            )
-
-        return base
+        if name is None:
+            raise TypeError(_insufficientContext)
+    
+        return ({'name': name, 'url': str(self)}, )
