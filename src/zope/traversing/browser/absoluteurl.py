@@ -55,8 +55,7 @@ class _EncodedUnicode(object):
 
 
 @implementer(IAbsoluteURL)
-class AbsoluteURL(_EncodedUnicode,
-                  BrowserView):
+class AbsoluteURL(_EncodedUnicode, BrowserView):
     """
     The default implementation of
     :class:`zope.traversing.browser.interfaces.IAbsoluteURL`.
@@ -65,41 +64,22 @@ class AbsoluteURL(_EncodedUnicode,
     def __str__(self):
         context = self.context
         request = self.request
-
-        # The application URL contains all the namespaces that are at the
-        # beginning of the URL, such as skins, virtual host specifications and
-        # so on.
-        if (context is None
-            or sameProxiedObjects(context, request.getVirtualHostRoot())):
-            return request.getApplicationURL()
-
-        # first try to get the __parent__ of the object, no matter whether
-        # it provides ILocation or not. If this fails, look up an ILocation
-        # adapter. This will always work, as a general ILocation adapter
-        # is registered for interface in zope.location (a LocationProxy)
-        # This proxy will return a parent of None, causing this to fail
-        # More specific ILocation adapters can be provided however.
-        try:
-            container = context.__parent__
-        except AttributeError:
-            # we need to assign to context here so we can get
-            # __name__ from it below
-            context = ILocation(context)
-            container = context.__parent__
-
-        if container is None:
+        
+        # Get the parent URL
+        parent = getattr(context, '__parent__', None)
+        if parent is None:
             raise TypeError(_insufficientContext)
-
-        url = str(zope.component.getMultiAdapter((container, request),
-                                                 IAbsoluteURL))
+        
+        # Get the parent's absolute URL
+        parent_url = absoluteURL(parent, request)
+        
+        # Get the name of this object
         name = getattr(context, '__name__', None)
         if name is None:
             raise TypeError(_insufficientContext)
-
-        if name:
-            url += '/' + quote(name.encode('utf-8'), _safe)
-
-        return url
+        
+        # Combine parent URL with this object's name
+        return parent_url + '/' + quote(name.encode('utf-8'), _safe)
 
     def __call__(self):
         return self.__str__()
@@ -107,34 +87,25 @@ class AbsoluteURL(_EncodedUnicode,
     def breadcrumbs(self):
         context = self.context
         request = self.request
-
-        # We do this here do maintain the rule that we must be wrapped
-        context = ILocation(context, context)
-        container = getattr(context, '__parent__', None)
-        if container is None:
+        
+        # Get the parent breadcrumbs
+        parent = getattr(context, '__parent__', None)
+        if parent is None:
             raise TypeError(_insufficientContext)
-
-        if sameProxiedObjects(context, request.getVirtualHostRoot()) or \
-               isinstance(context, Exception):
-            return ({'name': '', 'url': self.request.getApplicationURL()}, )
-
-        base = tuple(zope.component.getMultiAdapter(
-            (container, request), IAbsoluteURL).breadcrumbs())
-
+        
+        parent_breadcrumbs = absoluteURL(parent, request).breadcrumbs()
+        
+        # Get the name of this object
         name = getattr(context, '__name__', None)
         if name is None:
             raise TypeError(_insufficientContext)
-
-        if name:
-            base += (
-                {
-                    'name': name,
-                    'url': ("%s/%s" % (base[-1]['url'],
-                                       quote(name.encode('utf-8'), _safe)))
-                },
-            )
-
-        return base
+        
+        # Build the URL for this object
+        parent_url = parent_breadcrumbs[-1]['url']
+        url = parent_url + '/' + quote(name.encode('utf-8'), _safe)
+        
+        # Add this object's breadcrumb
+        return parent_breadcrumbs + ({'name': name, 'url': url},)
 
 
 @implementer(IAbsoluteURL)
