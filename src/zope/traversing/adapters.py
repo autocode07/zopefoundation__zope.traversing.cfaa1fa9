@@ -43,14 +43,6 @@ class DefaultTraversable(object):
     def traverse(self, name, furtherPath):
         subject = self._subject
         __traceback_info__ = (subject, name, furtherPath)
-        try:
-            attr = getattr(subject, name, _marker)
-        except UnicodeEncodeError:
-            # If we're on Python 2, and name was a unicode string the
-            # name would have been encoded using the system encoding
-            # (usually ascii). Failure to encode means invalid
-            # attribute name.
-            attr = _marker
         if attr is not _marker:
             return attr
         if hasattr(subject, '__getitem__'):
