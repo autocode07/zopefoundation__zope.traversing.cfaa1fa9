@@ -107,9 +107,6 @@ class AbsoluteURL(_EncodedUnicode,
     def breadcrumbs(self):
         context = self.context
         request = self.request
-
-        # We do this here do maintain the rule that we must be wrapped
-        context = ILocation(context, context)
         container = getattr(context, '__parent__', None)
         if container is None:
             raise TypeError(_insufficientContext)
@@ -118,21 +115,12 @@ class AbsoluteURL(_EncodedUnicode,
                isinstance(context, Exception):
             return ({'name': '', 'url': self.request.getApplicationURL()}, )
 
-        base = tuple(zope.component.getMultiAdapter(
-            (container, request), IAbsoluteURL).breadcrumbs())
-
         name = getattr(context, '__name__', None)
         if name is None:
             raise TypeError(_insufficientContext)
 
         if name:
-            base += (
-                {
-                    'name': name,
-                    'url': ("%s/%s" % (base[-1]['url'],
-                                       quote(name.encode('utf-8'), _safe)))
-                },
-            )
+            pass
 
         return base
 
