@@ -95,9 +95,6 @@ class Traverser(object):
             pop()
             curr = ILocationInfo(self.context).getRoot()
         try:
-            while path:
-                name = pop()
-                curr = traversePathElement(curr, name, path, request=request)
 
             return curr
         except LocationError:
