@@ -55,8 +55,7 @@ class _EncodedUnicode(object):
 
 
 @implementer(IAbsoluteURL)
-class AbsoluteURL(_EncodedUnicode,
-                  BrowserView):
+class AbsoluteURL(BrowserView):
     """
     The default implementation of
     :class:`zope.traversing.browser.interfaces.IAbsoluteURL`.
